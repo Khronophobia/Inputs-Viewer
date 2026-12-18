@@ -20,6 +20,8 @@ TransformSlider* TransformSlider::create(LevelSettings& setting, NodeTransform L
 }
 
 bool TransformSlider::init(NodeTransform LevelSettings::* transform, PlayerInputNode* inputNode, char const* text, std::function<NodeTransform()>&& defaultPosFunc) {
+    if (!CCNode::init()) return false;
+
     m_transform = transform;
     m_inputNode = inputNode;
     m_defaultPosFunc = std::move(defaultPosFunc);

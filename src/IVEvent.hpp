@@ -13,7 +13,8 @@ public:
     using Event::Event;
 };
 
-class TimeWarpEvent: public geode::Event<TimeWarpEvent, bool(float)> {
+class TimeWarpEvent : public geode::Event<TimeWarpEvent, bool(float)> {
+public:
     using Event::Event;
 };
 

@@ -15,6 +15,8 @@ FloatSlider* FloatSlider::create(char const* text, float defaultValue, float min
 }
 
 bool FloatSlider::init(char const* text, float defaultValue, float min, float max, std::function<Callback>&& callback) {
+    if (!CCNode::init()) return false;
+
     m_callback = std::move(callback);
     m_minValue = min;
     m_maxValue = max;
@@ -23,11 +25,14 @@ bool FloatSlider::init(char const* text, float defaultValue, float min, float ma
     m_slider->m_sliderBar->setVisible(false);
     this->addChild(m_slider);
 
-    m_textInput = TextInput::create(80.f, "Value");
+    m_textInput = TextInput::create(80.f, "Value", "bigFont.fnt");
     m_textInput->setPosition(26.f, 16.f);
     m_textInput->setCommonFilter(CommonFilter::Float);
+    m_textInput->setNumericMode(true);
     m_textInput->setScale(0.65f);
-    m_textInput->setCallback(std::bind(&FloatSlider::onTextInput, this, std::placeholders::_1));
+    m_textInput->setCallback([this](std::string const& str) {
+        this->onTextInput(str);
+    });
     this->addChild(m_textInput);
 
     m_textLabel = CCLabelBMFont::create(text, "bigFont.fnt");
@@ -75,17 +80,18 @@ void FloatSlider::onSlider(CCObject*) {
 
 void FloatSlider::onTextInput(std::string const& string) {
     auto res = numFromString<float>(string);
-    if (auto num = res.ok()) {
-        if (*num < m_minValue) {
-            *num = m_minValue;
+    if (res.isOk()) {
+        float num = res.unwrap();
+        if (num < m_minValue) {
+            num = m_minValue;
             m_textInput->setString(numToString(m_minValue));
         }
-        else if (*num > m_maxValue) {
-            *num = m_maxValue;
+        else if (num > m_maxValue) {
+            num = m_maxValue;
             m_textInput->setString(numToString(m_maxValue));
         }
 
-        m_slider->setValue(this->rangeValueToSliderValue(*num));
+        m_slider->setValue(this->rangeValueToSliderValue(num));
 
         this->activate();
     }

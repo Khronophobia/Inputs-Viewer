@@ -11,16 +11,17 @@ matjson::Value matjson::Serialize<CCPoint>::toJson(CCPoint const& value) {
 geode::Result<cocos2d::CCPoint> matjson::Serialize<CCPoint>::fromJson(matjson::Value const& value) {
     if (value.isObject()) {
         if (value.contains("x") && value.contains("y")) {
-            auto x = GEODE_UNWRAP(value["x"].as<float>());
-            auto y = GEODE_UNWRAP(value["y"].as<float>());
+            GEODE_UNWRAP_INTO(auto x, value["x"].as<float>());
+            GEODE_UNWRAP_INTO(auto y, value["y"].as<float>());
             return Ok(CCPoint{x, y});
         }
         return Err("Expected object to have \"x\" and \"y\" field");
     } else if (value.isArray()) {
-        if (value.asArray().unwrap().size() < 2) return Err("Expected array to have 2 elements");
+        GEODE_UNWRAP_INTO(auto const& arr, value.asArray());
+        if (arr.size() < 2) return Err("Expected array to have 2 elements");
 
-        auto x = GEODE_UNWRAP(value[0].as<float>());
-        auto y = GEODE_UNWRAP(value[1].as<float>());
+        GEODE_UNWRAP_INTO(auto x, value[0].as<float>());
+        GEODE_UNWRAP_INTO(auto y, value[1].as<float>());
         return Ok(CCPoint{x, y});
     }
 

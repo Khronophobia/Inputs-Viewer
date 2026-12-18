@@ -1,8 +1,11 @@
 #include "IVManager.hpp"
 #include <IVEvent.hpp>
+#include <utility>
 
+#if defined(__clang__) || defined(__GNUC__)
 // Initializer order doesn't matter here
 #pragma GCC diagnostic ignored "-Wreorder-ctor"
+#endif
 
 using namespace geode::prelude;
 
@@ -81,6 +84,7 @@ LevelSettings& IVManager::getLevelSettings(LevelSettingsType type) noexcept {
     switch (type) {
         case LevelSettingsType::Classic: return m_settingClassic;
         case LevelSettingsType::Platformer: return m_settingPlatformer;
+        default: std::unreachable();
     }
 }
 
@@ -92,7 +96,7 @@ $on_mod(DataSaved) {
 
 $on_mod(Loaded) {
     int version = Mod::get()->getSavedValue("version", 0);
-    if (version == 0) {
+    if (version == 0 && Mod::get()->hasSavedValue("p1-display")) {
         IVManager::get().m_settingClassic.p1Transform = Mod::get()->getSavedValue<NodeTransform>("p1-display");
         IVManager::get().m_settingPlatformer.p1Transform = Mod::get()->getSavedValue<NodeTransform>("p1-display");
 
@@ -125,11 +129,17 @@ matjson::Value matjson::Serialize<inputs_viewer::LevelSettings>::toJson(inputs_v
 }
 
 Result<inputs_viewer::LevelSettings> matjson::Serialize<inputs_viewer::LevelSettings>::fromJson(matjson::Value const& value) {
+    GEODE_UNWRAP_INTO(auto p1Transform, value["p1-display"].as<NodeTransform>());
+    GEODE_UNWRAP_INTO(auto p2Transform, value["p2-display"].as<NodeTransform>());
+    GEODE_UNWRAP_INTO(auto showTotalInputs, value["show-total-inputs"].asBool());
+    GEODE_UNWRAP_INTO(auto showCPS, value["show-cps"].asBool());
+    GEODE_UNWRAP_INTO(auto hideLeftRight, value["hide-left-right"].asBool());
+
     return Ok(inputs_viewer::LevelSettings{
-        .p1Transform = GEODE_UNWRAP(value["p1-display"].as<NodeTransform>()),
-        .p2Transform = GEODE_UNWRAP(value["p2-display"].as<NodeTransform>()),
-        .showTotalInputs = GEODE_UNWRAP(value["show-total-inputs"].asBool()),
-        .showCPS = GEODE_UNWRAP(value["show-cps"].asBool()),
-        .hideLeftRight = GEODE_UNWRAP(value["hide-left-right"].asBool())
+        .p1Transform = p1Transform,
+        .p2Transform = p2Transform,
+        .showTotalInputs = showTotalInputs,
+        .showCPS = showCPS,
+        .hideLeftRight = hideLeftRight
     });
 }

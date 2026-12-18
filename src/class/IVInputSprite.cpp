@@ -14,7 +14,7 @@ namespace CPSCalculationString {
     std::string_view constexpr PerSecond = "Per Second";
 }
 
-static CPSCalculation convertCPSCalculation(std::string const& str) {
+static CPSCalculation convertCPSCalculation(std::string_view str) {
     if (str == CPSCalculationString::RealTime) {
         return CPSCalculation::RealTime;
     }
@@ -65,6 +65,7 @@ bool InputSprite::init(PlayerInputNode* inputNode, PlayerButton button, char con
         m_inputSymbol->setRotation(-90.f); break;
     case PlayerButton::Right:
         m_inputSymbol->setRotation(90.f); break;
+    default: break;
     }
 
     if (playerText) {

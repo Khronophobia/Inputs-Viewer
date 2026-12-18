@@ -55,6 +55,7 @@ void PlayerInputNode::handleButton(bool down, PlayerButton input, bool updateCou
         m_leftButton->press(down, updateCounters); break;
     case PlayerButton::Right:
         m_rightButton->press(down, updateCounters); break;
+    default: break;
     }
 }
 

@@ -14,6 +14,7 @@ public:
 
         res->init(key, modID, root);
         res->parseNameAndDescription(root);
+        res->parseEnableIf(root);
 
         root.checkUnknownKeys();
         return root.ok(std::static_pointer_cast<SettingV3>(res));
@@ -59,24 +60,61 @@ protected:
             m_disableText = CCLabelBMFont::create("Already Inside", "bigFont.fnt");
             m_disableText->setScale(0.4f);
 
-            this->getButtonMenu()->addChildAtPosition(m_disableText, Anchor::Center);
+            this->getButtonMenu()->addChild(m_disableText);
+            this->getButtonMenu()->setContentWidth(80.f);
         } else {
             auto sprite = ButtonSprite::create("Open", "bigFont.fnt", "GJ_button_05.png");
             sprite->setScale(0.5f);
             m_button = CCMenuItemSpriteExtra::create(sprite, this, menu_selector(UISettingsButtonSettingNodeV3::onButton));
 
-            this->getButtonMenu()->addChildAtPosition(m_button, Anchor::Center);
+            m_innerMenu = CCMenu::create();
+            m_innerMenu->setContentSize({60.f, 26.f});
+            m_innerMenu->setLayout(RowLayout::create());
+            m_innerMenu->addChild(m_button);
+            m_innerMenu->updateLayout();
+
+            this->getButtonMenu()->addChild(m_innerMenu);
+            this->getButtonMenu()->setContentWidth(60.f);
         }
 
+        this->getButtonMenu()->setLayout(RowLayout::create());
+        this->getButtonMenu()->updateLayout();
+        this->updateState(nullptr);
         return true;
+    }
+    void onEnter() override {
+        SettingNodeV3::onEnter();
+        queueInMainThread([weakSelf = WeakRef(this)] {
+            auto self = weakSelf.lock();
+            if (!self || !self->m_innerMenu) return;
+
+            auto menu = self->m_innerMenu;
+
+            FLAlertLayer* alert = nullptr;
+            for (auto p = self->getParent(); p != nullptr; p = p->getParent()) {
+                if (auto found = typeinfo_cast<FLAlertLayer*>(p)) {
+                    alert = found;
+                    break;
+                }
+            }
+
+            if (alert && menu->getTouchPriority() >= alert->getTouchPriority()) {
+                menu->setTouchPriority(alert->getTouchPriority() - 1);
+            }
+            menu->setEnabled(true);
+            menu->setTouchEnabled(true);
+        });
     }
     void onCommit() override {}
     void onResetToDefault() override {}
 
     void onButton(CCObject*) {
-        SettingsLayer::create(LevelSettingsType::Classic, false)->show();
+        if (auto layer = SettingsLayer::create(LevelSettingsType::Classic, false)) {
+            layer->show();
+        }
     }
 protected:
+    CCMenu* m_innerMenu{};
     CCMenuItemSpriteExtra* m_button{};
     CCLabelBMFont* m_disableText{};
 };

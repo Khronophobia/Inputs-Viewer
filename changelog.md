@@ -1,3 +1,7 @@
+# v1.4.2
+
+- Ported to Geometry Dash 2.2091 and Geode v6 (unofficial fork/port)
+
 # v1.4.1
 
 - Changed how inputs are detected

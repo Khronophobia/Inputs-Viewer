@@ -24,9 +24,13 @@ matjson::Value matjson::Serialize<NodeTransform>::toJson(NodeTransform const& va
 }
 
 Result<NodeTransform> matjson::Serialize<NodeTransform>::fromJson(matjson::Value const& value) {
+    GEODE_UNWRAP_INTO(auto position, value["position"].as<CCPoint>());
+    GEODE_UNWRAP_INTO(auto scale, value["scale"].as<float>());
+    GEODE_UNWRAP_INTO(auto isVisible, value["visible"].asBool());
+
     return Ok(NodeTransform{
-        .position = GEODE_UNWRAP(value["position"].as<CCPoint>()),
-        .scale = GEODE_UNWRAP(value["scale"].as<float>()),
-        .isVisible = GEODE_UNWRAP(value["visible"].asBool())
+        .position = position,
+        .scale = scale,
+        .isVisible = isVisible
     });
 }
